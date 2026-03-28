@@ -1,0 +1,3513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for prop type error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">1/17 prop type error</a><a class="filter-pill info" data-k="infos" href="#filter-infos">17/17 infos</a><span class="filter-pill ok" aria-disabled="true">74 stories ok</span></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note info" style="margin-bottom: 16px;">
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>1.2s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <pre><code>typescript: {
+  reactDocgen: 'react-docgen-typescript',
+}</code></pre>
+            Note: <code>react-docgen-typescript</code> can be slower. If performance is acceptable for your project, it generally produces better results.
+            <a href="https://storybook.js.org/docs/api/main-config/main-config-typescript#reactdocgen" target="_blank">Learn more</a>
+          </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Badge">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Badge</h2>
+      <div class="badges">
+        <label for="c-0-ui-badge-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-0-ui-badge-info" class="badge info as-toggle">1 info</label>
+        <label for="c-0-ui-badge-stories" class="badge ok as-toggle">6 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ui/Badge.stories.tsx">ui-badge · ./stories/ui/Badge.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-0-ui-badge-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0-ui-badge-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-0-ui-badge-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">2 prop types</span>
+            </div>
+            <pre><code>Component: components\ui\badge.tsx::Badge</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>asChild?: boolean = false
+
+variant?: any = &quot;default&quot;</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Badge } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;Badge&gt;Badge&lt;/Badge&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Secondary</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Secondary = () =&gt; &lt;Badge variant=&quot;secondary&quot;&gt;Secondary&lt;/Badge&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Destructive</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Destructive = () =&gt; &lt;Badge variant=&quot;destructive&quot;&gt;Error&lt;/Badge&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Outline</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Outline = () =&gt; &lt;Badge variant=&quot;outline&quot;&gt;Outline&lt;/Badge&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All Variants</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AllVariants = () =&gt; (
+  &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+    &lt;Badge&gt;Default&lt;/Badge&gt;
+    &lt;Badge variant=&quot;secondary&quot;&gt;Secondary&lt;/Badge&gt;
+    &lt;Badge variant=&quot;outline&quot;&gt;Outline&lt;/Badge&gt;
+    &lt;Badge variant=&quot;destructive&quot;&gt;Destructive&lt;/Badge&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Status Badges</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StatusBadges = () =&gt; (
+  &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+    &lt;Badge className=&quot;bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400&quot;&gt;Active&lt;/Badge&gt;
+    &lt;Badge className=&quot;bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400&quot;&gt;Pending&lt;/Badge&gt;
+    &lt;Badge variant=&quot;destructive&quot;&gt;Failed&lt;/Badge&gt;
+    &lt;Badge variant=&quot;secondary&quot;&gt;Archived&lt;/Badge&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Button">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Button</h2>
+      <div class="badges">
+        <label for="c-1-ui-button-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-1-ui-button-info" class="badge info as-toggle">1 info</label>
+        <label for="c-1-ui-button-stories" class="badge ok as-toggle">12 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ui/Button.stories.tsx">ui-button · ./stories/ui/Button.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-1-ui-button-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1-ui-button-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-1-ui-button-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">3 prop types</span>
+            </div>
+            <pre><code>Component: components\ui\button.tsx::Button</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>asChild?: boolean = false
+
+size?: any = &quot;default&quot;
+
+variant?: any = &quot;default&quot;</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ArrowRight, Loader2, Mail, Plus } from "lucide-react";
+import { Button } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Primary</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Primary = () =&gt; &lt;Button variant=&quot;default&quot;&gt;Button&lt;/Button&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Secondary</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Secondary = () =&gt; &lt;Button variant=&quot;secondary&quot;&gt;Secondary&lt;/Button&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Outline</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Outline = () =&gt; &lt;Button variant=&quot;outline&quot;&gt;Outline&lt;/Button&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ghost</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Ghost = () =&gt; &lt;Button variant=&quot;ghost&quot;&gt;Ghost&lt;/Button&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Destructive</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Destructive = () =&gt; &lt;Button variant=&quot;destructive&quot;&gt;Delete Account&lt;/Button&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Link</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Link = () =&gt; &lt;Button variant=&quot;link&quot;&gt;Link Button&lt;/Button&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Icon</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithIcon = () =&gt; (
+  &lt;div className=&quot;flex gap-3&quot;&gt;
+    &lt;Button&gt;&lt;Mail className=&quot;size-4&quot; /&gt; Login with Email&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot;&gt;&lt;Plus className=&quot;size-4&quot; /&gt; Create New&lt;/Button&gt;
+    &lt;Button variant=&quot;secondary&quot;&gt;Continue &lt;ArrowRight className=&quot;size-4&quot; /&gt;&lt;/Button&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Loading</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Loading = () =&gt; (
+  &lt;Button disabled&gt;
+    &lt;Loader2 className=&quot;size-4 animate-spin&quot; /&gt;
+    Please wait
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sizes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Sizes = () =&gt; (
+  &lt;div className=&quot;flex items-center gap-3&quot;&gt;
+    &lt;Button size=&quot;xs&quot;&gt;Extra Small&lt;/Button&gt;
+    &lt;Button size=&quot;sm&quot;&gt;Small&lt;/Button&gt;
+    &lt;Button size=&quot;default&quot;&gt;Default&lt;/Button&gt;
+    &lt;Button size=&quot;lg&quot;&gt;Large&lt;/Button&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Icon Button</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const IconButton = () =&gt; (
+  &lt;div className=&quot;flex items-center gap-3&quot;&gt;
+    &lt;Button size=&quot;icon-xs&quot; variant=&quot;ghost&quot;&gt;&lt;Plus className=&quot;size-3&quot; /&gt;&lt;/Button&gt;
+    &lt;Button size=&quot;icon-sm&quot; variant=&quot;ghost&quot;&gt;&lt;Plus className=&quot;size-3.5&quot; /&gt;&lt;/Button&gt;
+    &lt;Button size=&quot;icon&quot; variant=&quot;outline&quot;&gt;&lt;Plus className=&quot;size-4&quot; /&gt;&lt;/Button&gt;
+    &lt;Button size=&quot;icon-lg&quot; variant=&quot;outline&quot;&gt;&lt;Plus className=&quot;size-4&quot; /&gt;&lt;/Button&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Disabled</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Disabled = () =&gt; &lt;Button disabled&gt;Disabled&lt;/Button&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All Variants</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AllVariants = () =&gt; (
+  &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;
+    &lt;Button variant=&quot;default&quot;&gt;Primary&lt;/Button&gt;
+    &lt;Button variant=&quot;secondary&quot;&gt;Secondary&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot;&gt;Outline&lt;/Button&gt;
+    &lt;Button variant=&quot;ghost&quot;&gt;Ghost&lt;/Button&gt;
+    &lt;Button variant=&quot;destructive&quot;&gt;Destructive&lt;/Button&gt;
+    &lt;Button variant=&quot;link&quot;&gt;Link&lt;/Button&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Card">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Card</h2>
+      <div class="badges">
+        <label for="c-2-ui-card-props" class="badge ok as-toggle">1 prop type</label>
+        <label for="c-2-ui-card-info" class="badge info as-toggle">1 info</label>
+        <label for="c-2-ui-card-stories" class="badge ok as-toggle">4 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ui/Card.stories.tsx">ui-card · ./stories/ui/Card.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-2-ui-card-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2-ui-card-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-2-ui-card-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">1 prop type</span>
+            </div>
+            <pre><code>Component: components\ui\card.tsx::Card</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>size?: &quot;default&quot; | &quot;sm&quot; = &quot;default&quot;</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+    Button,
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+    Input,
+} from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Basic</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Basic = () =&gt; (
+  &lt;Card className=&quot;w-[380px]&quot;&gt;
+    &lt;CardHeader&gt;
+      &lt;CardTitle&gt;Card Title&lt;/CardTitle&gt;
+      &lt;CardDescription&gt;A brief description of this card&amp;apos;s content.&lt;/CardDescription&gt;
+    &lt;/CardHeader&gt;
+    &lt;CardContent&gt;
+      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;
+        This is the main content area of the card. You can put any content here.
+      &lt;/p&gt;
+    &lt;/CardContent&gt;
+  &lt;/Card&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Interactive</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Interactive = () =&gt; (
+  &lt;Card className=&quot;w-[380px] cursor-pointer transition-shadow hover:shadow-md&quot;&gt;
+    &lt;CardHeader&gt;
+      &lt;CardTitle&gt;Interactive Card&lt;/CardTitle&gt;
+      &lt;CardDescription&gt;This card has hover effects. Try hovering over it.&lt;/CardDescription&gt;
+    &lt;/CardHeader&gt;
+    &lt;CardContent&gt;
+      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;
+        Hover to see the shadow effect. Suitable for clickable list items.
+      &lt;/p&gt;
+    &lt;/CardContent&gt;
+  &lt;/Card&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Form</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithForm = () =&gt; (
+  &lt;Card className=&quot;w-[380px]&quot;&gt;
+    &lt;CardHeader&gt;
+      &lt;CardTitle&gt;Create Project&lt;/CardTitle&gt;
+      &lt;CardDescription&gt;Deploy your new project in one-click.&lt;/CardDescription&gt;
+    &lt;/CardHeader&gt;
+    &lt;CardContent className=&quot;space-y-4&quot;&gt;
+      &lt;div className=&quot;space-y-1.5&quot;&gt;
+        &lt;label className=&quot;text-sm font-medium&quot; htmlFor=&quot;name&quot;&gt;Name&lt;/label&gt;
+        &lt;Input id=&quot;name&quot; placeholder=&quot;My Awesome Project&quot; /&gt;
+      &lt;/div&gt;
+      &lt;div className=&quot;space-y-1.5&quot;&gt;
+        &lt;label className=&quot;text-sm font-medium&quot; htmlFor=&quot;framework&quot;&gt;Framework&lt;/label&gt;
+        &lt;Input id=&quot;framework&quot; placeholder=&quot;Next.js&quot; /&gt;
+      &lt;/div&gt;
+    &lt;/CardContent&gt;
+    &lt;CardFooter className=&quot;flex justify-between&quot;&gt;
+      &lt;Button variant=&quot;outline&quot;&gt;Cancel&lt;/Button&gt;
+      &lt;Button&gt;Deploy&lt;/Button&gt;
+    &lt;/CardFooter&gt;
+  &lt;/Card&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Minimal</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Minimal = () =&gt; (
+  &lt;Card className=&quot;w-[380px] border-none bg-muted/50 shadow-none&quot;&gt;
+    &lt;CardContent className=&quot;pt-6&quot;&gt;
+      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;
+        A borderless, minimal card variant with just a subtle background.
+      &lt;/p&gt;
+    &lt;/CardContent&gt;
+  &lt;/Card&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="ChartContainer">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> ChartContainer</h2>
+      <div class="badges">
+        <label for="c-3-data-chartcontainer-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-3-data-chartcontainer-info" class="badge info as-toggle">1 info</label>
+        <label for="c-3-data-chartcontainer-stories" class="badge ok as-toggle">4 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/data/ChartContainer.stories.tsx">data-chartcontainer · ./stories/data/ChartContainer.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-3-data-chartcontainer-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3-data-chartcontainer-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-3-data-chartcontainer-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">4 prop types</span>
+            </div>
+            <pre><code>Component: components\data\chart-container.tsx::ChartContainer</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>actions?: React.ReactNode
+
+description?: string
+
+/**
+ * Minimum height for the chart area
+ */
+height?: number = 300
+
+title?: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, ChartContainer } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;ChartContainer
+    title=&quot;Revenue Overview&quot;
+    description=&quot;Monthly revenue for the current year&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Actions</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithActions = () =&gt; (
+  &lt;ChartContainer
+    title=&quot;Conversion Rate&quot;
+    description=&quot;Daily conversion rate over the past 30 days&quot;
+    actions={
+      &lt;&gt;
+        &lt;Button variant=&quot;ghost&quot; size=&quot;xs&quot;&gt;7D&lt;/Button&gt;
+        &lt;Button variant=&quot;secondary&quot; size=&quot;xs&quot;&gt;30D&lt;/Button&gt;
+        &lt;Button variant=&quot;ghost&quot; size=&quot;xs&quot;&gt;90D&lt;/Button&gt;
+      &lt;/&gt;
+    }
+  /&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Content</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithContent = () =&gt; (
+  &lt;ChartContainer
+    title=&quot;User Signups&quot;
+    description=&quot;New registrations per day&quot;
+    height={250}
+  &gt;
+    &lt;div className=&quot;flex h-full min-h-[250px] items-end justify-around gap-2 px-4&quot;&gt;
+      {[40, 65, 45, 80, 55, 90, 70, 85, 60, 95, 75, 50].map((h, i) =&gt; (
+        &lt;div
+          key={i}
+          className=&quot;w-full rounded-t-md bg-foreground/10 transition-colors hover:bg-foreground/20&quot;
+          style={{ height: `${h}%` }}
+        /&gt;
+      ))}
+    &lt;/div&gt;
+  &lt;/ChartContainer&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Small Chart</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SmallChart = () =&gt; (
+  &lt;div className=&quot;max-w-sm&quot;&gt;
+    &lt;ChartContainer
+      title=&quot;Latency (ms)&quot;
+      height={150}
+    &gt;
+      &lt;div className=&quot;flex h-full min-h-[150px] items-end justify-around gap-1 px-4&quot;&gt;
+        {[20, 35, 15, 45, 30, 55, 25, 40, 20, 35, 50, 30, 25, 40, 35].map((h, i) =&gt; (
+          &lt;div
+            key={i}
+            className=&quot;w-full rounded-t-sm bg-accent-orange/30 transition-colors hover:bg-accent-orange/50&quot;
+            style={{ height: `${h}%` }}
+          /&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/ChartContainer&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Container">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Container</h2>
+      <div class="badges">
+        <label for="c-4-layout-container-props" class="badge ok as-toggle">1 prop type</label>
+        <label for="c-4-layout-container-info" class="badge info as-toggle">1 info</label>
+        <label for="c-4-layout-container-stories" class="badge ok as-toggle">3 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/layout/Container.stories.tsx">layout-container · ./stories/layout/Container.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-4-layout-container-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4-layout-container-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-4-layout-container-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">1 prop type</span>
+            </div>
+            <pre><code>Component: components\layout\container.tsx::Container</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>size?: &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot; | &quot;xl&quot; | &quot;full&quot; = &quot;lg&quot;</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, Container, Section } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;Container className=&quot;py-8&quot;&gt;
+    &lt;div className=&quot;rounded-xl border border-dashed border-border/60 p-8 text-center&quot;&gt;
+      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Container (max-w-6xl by default)&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/Container&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sizes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Sizes = () =&gt; (
+  &lt;div className=&quot;space-y-4 py-8&quot;&gt;
+    {([&#39;sm&#39;, &#39;md&#39;, &#39;lg&#39;, &#39;xl&#39;] as const).map((size) =&gt; (
+      &lt;Container key={size} size={size}&gt;
+        &lt;div className=&quot;rounded-xl border border-dashed border-border/60 p-4 text-center&quot;&gt;
+          &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;size=&amp;quot;{size}&amp;quot;&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/Container&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Section</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithSection = () =&gt; (
+  &lt;Container&gt;
+    &lt;Section
+      title=&quot;Overview&quot;
+      description=&quot;A quick look at your project metrics&quot;
+      actions={&lt;Button variant=&quot;outline&quot; size=&quot;sm&quot;&gt;View All&lt;/Button&gt;}
+    &gt;
+      &lt;div className=&quot;grid grid-cols-3 gap-4&quot;&gt;
+        {[1, 2, 3].map((i) =&gt; (
+          &lt;div key={i} className=&quot;rounded-xl border border-border/50 p-6&quot;&gt;
+            &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Metric {i}&lt;/p&gt;
+            &lt;p className=&quot;mt-1 text-2xl font-semibold&quot;&gt;{i * 1234}&lt;/p&gt;
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/Section&gt;
+  &lt;/Container&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="DashboardScreen">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> DashboardScreen</h2>
+      <div class="badges">
+        <label for="c-5-screens-dashboard-main-props" class="badge ok as-toggle">1 prop type</label>
+        <label for="c-5-screens-dashboard-main-info" class="badge info as-toggle">1 info</label>
+        <label for="c-5-screens-dashboard-main-stories" class="badge ok as-toggle">1 story</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/screens/DashboardScreen.stories.tsx">screens-dashboard-main · ./stories/screens/DashboardScreen.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-5-screens-dashboard-main-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-screens-dashboard-main-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-5-screens-dashboard-main-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">1 prop type</span>
+            </div>
+            <pre><code>Component: components\screens\dashboard\dashboard-screen.tsx::DashboardScreen</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>className?: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { DashboardScreen } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;DashboardScreen /&gt;;</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Dialog">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Dialog</h2>
+      <div class="badges">
+        
+        <label for="c-6-ui-dialog-info" class="badge info as-toggle">1 info</label>
+        <label for="c-6-ui-dialog-stories" class="badge ok as-toggle">3 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ui/Dialog.stories.tsx">ui-dialog · ./stories/ui/Dialog.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-6-ui-dialog-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-ui-dialog-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+    Button,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    Input,
+} from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;Dialog&gt;
+    &lt;DialogTrigger asChild&gt;
+      &lt;Button variant=&quot;outline&quot;&gt;Open Dialog&lt;/Button&gt;
+    &lt;/DialogTrigger&gt;
+    &lt;DialogContent&gt;
+      &lt;DialogHeader&gt;
+        &lt;DialogTitle&gt;Are you sure?&lt;/DialogTitle&gt;
+        &lt;DialogDescription&gt;
+          This action cannot be undone. This will permanently delete your account and remove your data from our servers.
+        &lt;/DialogDescription&gt;
+      &lt;/DialogHeader&gt;
+      &lt;DialogFooter&gt;
+        &lt;Button variant=&quot;outline&quot;&gt;Cancel&lt;/Button&gt;
+        &lt;Button&gt;Continue&lt;/Button&gt;
+      &lt;/DialogFooter&gt;
+    &lt;/DialogContent&gt;
+  &lt;/Dialog&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Form</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithForm = () =&gt; (
+  &lt;Dialog&gt;
+    &lt;DialogTrigger asChild&gt;
+      &lt;Button&gt;Edit Profile&lt;/Button&gt;
+    &lt;/DialogTrigger&gt;
+    &lt;DialogContent className=&quot;sm:max-w-md&quot;&gt;
+      &lt;DialogHeader&gt;
+        &lt;DialogTitle&gt;Edit Profile&lt;/DialogTitle&gt;
+        &lt;DialogDescription&gt;
+          Make changes to your profile here. Click save when you&amp;apos;re done.
+        &lt;/DialogDescription&gt;
+      &lt;/DialogHeader&gt;
+      &lt;div className=&quot;grid gap-4 py-4&quot;&gt;
+        &lt;div className=&quot;grid gap-1.5&quot;&gt;
+          &lt;label className=&quot;text-sm font-medium&quot; htmlFor=&quot;name&quot;&gt;Name&lt;/label&gt;
+          &lt;Input id=&quot;name&quot; defaultValue=&quot;John Doe&quot; /&gt;
+        &lt;/div&gt;
+        &lt;div className=&quot;grid gap-1.5&quot;&gt;
+          &lt;label className=&quot;text-sm font-medium&quot; htmlFor=&quot;email&quot;&gt;Email&lt;/label&gt;
+          &lt;Input id=&quot;email&quot; type=&quot;email&quot; defaultValue=&quot;john@example.com&quot; /&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;DialogFooter&gt;
+        &lt;Button&gt;Save changes&lt;/Button&gt;
+      &lt;/DialogFooter&gt;
+    &lt;/DialogContent&gt;
+  &lt;/Dialog&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Destructive</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Destructive = () =&gt; (
+  &lt;Dialog&gt;
+    &lt;DialogTrigger asChild&gt;
+      &lt;Button variant=&quot;destructive&quot;&gt;Delete Project&lt;/Button&gt;
+    &lt;/DialogTrigger&gt;
+    &lt;DialogContent&gt;
+      &lt;DialogHeader&gt;
+        &lt;DialogTitle&gt;Delete Project&lt;/DialogTitle&gt;
+        &lt;DialogDescription&gt;
+          Are you sure you want to delete this project? All data will be permanently removed. This action cannot be undone.
+        &lt;/DialogDescription&gt;
+      &lt;/DialogHeader&gt;
+      &lt;DialogFooter&gt;
+        &lt;Button variant=&quot;outline&quot;&gt;Cancel&lt;/Button&gt;
+        &lt;Button variant=&quot;destructive&quot;&gt;Delete&lt;/Button&gt;
+      &lt;/DialogFooter&gt;
+    &lt;/DialogContent&gt;
+  &lt;/Dialog&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="EmptyState">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> EmptyState</h2>
+      <div class="badges">
+        <label for="c-7-feedback-emptystate-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-7-feedback-emptystate-info" class="badge info as-toggle">1 info</label>
+        <label for="c-7-feedback-emptystate-stories" class="badge ok as-toggle">4 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/feedback/EmptyState.stories.tsx">feedback-emptystate · ./stories/feedback/EmptyState.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-7-feedback-emptystate-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-feedback-emptystate-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-7-feedback-emptystate-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">4 prop types</span>
+            </div>
+            <pre><code>Component: components\ui\empty-state.tsx::EmptyState</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>action?: {
+  label: string
+  onClick: () =&gt; void
+}
+
+description?: string
+
+icon?: React.ReactNode
+
+title: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { EmptyState } from "my-ui";
+import { FileText, Image, Search, Users } from "lucide-react";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;EmptyState
+    title=&quot;No results found&quot;
+    description=&quot;Try adjusting your search or filter to find what you&#39;re looking for.&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Action</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithAction = () =&gt; &lt;EmptyState
+    title=&quot;No projects yet&quot;
+    description=&quot;Get started by creating your first project.&quot;
+    action={{
+      label: &#39;Create Project&#39;,
+      onClick: () =&gt; alert(&#39;Create project clicked&#39;),
+    }} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom Icon</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CustomIcon = () =&gt; (
+  &lt;div className=&quot;space-y-6 max-w-lg&quot;&gt;
+    &lt;EmptyState
+      icon={&lt;Search className=&quot;size-5&quot; /&gt;}
+      title=&quot;No search results&quot;
+      description=&quot;We couldn&#39;t find anything matching your search. Try different keywords.&quot;
+    /&gt;
+    &lt;EmptyState
+      icon={&lt;Users className=&quot;size-5&quot; /&gt;}
+      title=&quot;No team members&quot;
+      description=&quot;Start building your team by inviting collaborators.&quot;
+      action={{ label: &#39;Invite People&#39;, onClick: () =&gt; {} }}
+    /&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Variations</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Variations = () =&gt; (
+  &lt;div className=&quot;grid grid-cols-2 gap-4 max-w-2xl&quot;&gt;
+    &lt;EmptyState
+      icon={&lt;FileText className=&quot;size-5&quot; /&gt;}
+      title=&quot;No documents&quot;
+      description=&quot;Upload your first document to get started.&quot;
+    /&gt;
+    &lt;EmptyState
+      icon={&lt;Image className=&quot;size-5&quot; /&gt;}
+      title=&quot;No images&quot;
+      description=&quot;Drag and drop images here.&quot;
+    /&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Input">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Input</h2>
+      <div class="badges">
+        
+        <label for="c-8-ui-input-info" class="badge info as-toggle">1 info</label>
+        <label for="c-8-ui-input-stories" class="badge ok as-toggle">8 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ui/Input.stories.tsx">ui-input · ./stories/ui/Input.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-8-ui-input-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-8-ui-input-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Input } from "my-ui";
+import { Mail, Search } from "lucide-react";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;Input placeholder=&quot;Enter your email...&quot; type=&quot;email&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Value</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithValue = () =&gt; &lt;Input defaultValue=&quot;hello@example.com&quot; type=&quot;email&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Disabled</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Disabled = () =&gt; &lt;Input placeholder=&quot;Disabled input&quot; disabled /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Error = () =&gt; (
+  &lt;div className=&quot;space-y-1.5&quot;&gt;
+    &lt;Input
+      placeholder=&quot;Enter email&quot;
+      aria-invalid=&quot;true&quot;
+      defaultValue=&quot;invalid-email&quot;
+    /&gt;
+    &lt;p className=&quot;text-xs text-destructive&quot;&gt;Please enter a valid email address&lt;/p&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Label</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithLabel = () =&gt; (
+  &lt;div className=&quot;grid w-full max-w-sm gap-1.5&quot;&gt;
+    &lt;label htmlFor=&quot;email&quot; className=&quot;text-sm font-medium&quot;&gt;Email&lt;/label&gt;
+    &lt;Input id=&quot;email&quot; type=&quot;email&quot; placeholder=&quot;name@example.com&quot; /&gt;
+    &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;We&amp;apos;ll never share your email.&lt;/p&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Password</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Password = () =&gt; &lt;Input type=&quot;password&quot; placeholder=&quot;Enter password&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Search</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Search_ = () =&gt; (
+  &lt;div className=&quot;relative w-full max-w-sm&quot;&gt;
+    &lt;Search className=&quot;absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground&quot; /&gt;
+    &lt;Input className=&quot;pl-9&quot; placeholder=&quot;Search...&quot; type=&quot;search&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Icon</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithIcon = () =&gt; (
+  &lt;div className=&quot;relative w-full max-w-sm&quot;&gt;
+    &lt;Mail className=&quot;absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground&quot; /&gt;
+    &lt;Input className=&quot;pl-9&quot; placeholder=&quot;Email address&quot; type=&quot;email&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Loader">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Loader</h2>
+      <div class="badges">
+        <label for="c-9-feedback-loader-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-9-feedback-loader-info" class="badge info as-toggle">1 info</label>
+        <label for="c-9-feedback-loader-stories" class="badge ok as-toggle">5 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/feedback/Loader.stories.tsx">feedback-loader · ./stories/feedback/Loader.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-9-feedback-loader-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-9-feedback-loader-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-9-feedback-loader-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">2 prop types</span>
+            </div>
+            <pre><code>Component: components\ui\loader.tsx::Loader</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>size?: &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot; = &quot;md&quot;
+
+variant?: &quot;spinner&quot; | &quot;dots&quot; | &quot;pulse&quot; = &quot;spinner&quot;</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Loader } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Spinner</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Spinner = () =&gt; &lt;Loader variant=&quot;spinner&quot; size=&quot;md&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Dots</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Dots = () =&gt; &lt;Loader variant=&quot;dots&quot; size=&quot;md&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Pulse</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pulse = () =&gt; &lt;Loader variant=&quot;pulse&quot; size=&quot;md&quot; /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sizes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Sizes = () =&gt; (
+  &lt;div className=&quot;flex items-center gap-6&quot;&gt;
+    &lt;div className=&quot;text-center space-y-2&quot;&gt;
+      &lt;Loader variant=&quot;spinner&quot; size=&quot;sm&quot; /&gt;
+      &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Small&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div className=&quot;text-center space-y-2&quot;&gt;
+      &lt;Loader variant=&quot;spinner&quot; size=&quot;md&quot; /&gt;
+      &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Medium&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div className=&quot;text-center space-y-2&quot;&gt;
+      &lt;Loader variant=&quot;spinner&quot; size=&quot;lg&quot; /&gt;
+      &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Large&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All Variants</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AllVariants = () =&gt; (
+  &lt;div className=&quot;flex items-center gap-8&quot;&gt;
+    &lt;div className=&quot;text-center space-y-2&quot;&gt;
+      &lt;Loader variant=&quot;spinner&quot; /&gt;
+      &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Spinner&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div className=&quot;text-center space-y-2&quot;&gt;
+      &lt;Loader variant=&quot;dots&quot; /&gt;
+      &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Dots&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div className=&quot;text-center space-y-2&quot;&gt;
+      &lt;Loader variant=&quot;pulse&quot; /&gt;
+      &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Pulse&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="LoginScreen">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> LoginScreen</h2>
+      <div class="badges">
+        <label for="c-10-screens-auth-login-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-10-screens-auth-login-info" class="badge info as-toggle">1 info</label>
+        <label for="c-10-screens-auth-login-stories" class="badge ok as-toggle">2 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/screens/LoginScreen.stories.tsx">screens-auth-login · ./stories/screens/LoginScreen.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-10-screens-auth-login-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-10-screens-auth-login-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-10-screens-auth-login-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">2 prop types</span>
+            </div>
+            <pre><code>Component: components\screens\auth\login-screen.tsx::LoginScreen</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>error?: string
+
+onSubmit?: (email: string, password: string) =&gt; void</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { LoginScreen } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;LoginScreen /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithError = () =&gt; &lt;LoginScreen error=&quot;Invalid email or password. Please try again.&quot; /&gt;;</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Navbar">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Navbar</h2>
+      <div class="badges">
+        <label for="c-11-layout-navbar-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-11-layout-navbar-info" class="badge info as-toggle">1 info</label>
+        <label for="c-11-layout-navbar-stories" class="badge ok as-toggle">3 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/layout/Navbar.stories.tsx">layout-navbar · ./stories/layout/Navbar.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-11-layout-navbar-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-11-layout-navbar-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-11-layout-navbar-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">3 prop types</span>
+            </div>
+            <pre><code>Component: components\layout\navbar.tsx::Navbar</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>actions?: React.ReactNode
+
+children?: React.ReactNode
+
+logo?: React.ReactNode</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, Navbar, NavbarLink } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;Navbar
+    logo={
+      &lt;&gt;
+        &lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 76 65&quot; fill=&quot;currentColor&quot;&gt;
+          &lt;path d=&quot;M37.5274 0L75.0548 65H0L37.5274 0Z&quot; /&gt;
+        &lt;/svg&gt;
+        &lt;span&gt;Acme Inc&lt;/span&gt;
+      &lt;/&gt;
+    }
+    actions={
+      &lt;&gt;
+        &lt;Button variant=&quot;ghost&quot; size=&quot;sm&quot;&gt;Log in&lt;/Button&gt;
+        &lt;Button size=&quot;sm&quot;&gt;Sign Up&lt;/Button&gt;
+      &lt;/&gt;
+    }
+  &gt;
+    &lt;NavbarLink href=&quot;#&quot; active&gt;Dashboard&lt;/NavbarLink&gt;
+    &lt;NavbarLink href=&quot;#&quot;&gt;Projects&lt;/NavbarLink&gt;
+    &lt;NavbarLink href=&quot;#&quot;&gt;Team&lt;/NavbarLink&gt;
+    &lt;NavbarLink href=&quot;#&quot;&gt;Settings&lt;/NavbarLink&gt;
+  &lt;/Navbar&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Minimal</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Minimal = () =&gt; (
+  &lt;Navbar
+    logo={&lt;span className=&quot;text-base font-bold&quot;&gt;Logo&lt;/span&gt;}
+    actions={&lt;Button size=&quot;sm&quot; variant=&quot;outline&quot;&gt;Deploy&lt;/Button&gt;}
+  /&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Branding</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithBranding = () =&gt; (
+  &lt;Navbar
+    logo={
+      &lt;&gt;
+        &lt;div className=&quot;flex size-6 items-center justify-center rounded-md bg-foreground text-background text-xs font-bold&quot;&gt;A&lt;/div&gt;
+        &lt;span&gt;Attribution&lt;/span&gt;
+      &lt;/&gt;
+    }
+    actions={
+      &lt;&gt;
+        &lt;Button variant=&quot;ghost&quot; size=&quot;sm&quot;&gt;Docs&lt;/Button&gt;
+        &lt;Button variant=&quot;ghost&quot; size=&quot;sm&quot;&gt;Support&lt;/Button&gt;
+        &lt;Button size=&quot;sm&quot;&gt;Get Started&lt;/Button&gt;
+      &lt;/&gt;
+    }
+  &gt;
+    &lt;NavbarLink href=&quot;#&quot; active&gt;Overview&lt;/NavbarLink&gt;
+    &lt;NavbarLink href=&quot;#&quot;&gt;Analytics&lt;/NavbarLink&gt;
+    &lt;NavbarLink href=&quot;#&quot;&gt;Campaigns&lt;/NavbarLink&gt;
+    &lt;NavbarLink href=&quot;#&quot;&gt;Reports&lt;/NavbarLink&gt;
+  &lt;/Navbar&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Sidebar">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Sidebar</h2>
+      <div class="badges">
+        <label for="c-12-layout-sidebar-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-12-layout-sidebar-info" class="badge info as-toggle">1 info</label>
+        <label for="c-12-layout-sidebar-stories" class="badge ok as-toggle">3 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/layout/Sidebar.stories.tsx">layout-sidebar · ./stories/layout/Sidebar.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-12-layout-sidebar-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-12-layout-sidebar-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-12-layout-sidebar-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">4 prop types</span>
+            </div>
+            <pre><code>Component: components\layout\sidebar.tsx::Sidebar</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>collapsed?: boolean = false
+
+footer?: React.ReactNode
+
+header?: React.ReactNode
+
+onToggle?: () =&gt; void</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { BarChart3, Bell, FolderOpen, Home, Settings, Users } from "lucide-react";
+import { Sidebar, SidebarItem } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;div className=&quot;flex h-[500px] border rounded-xl overflow-hidden&quot;&gt;
+    &lt;Sidebar
+      header={&lt;span className=&quot;text-sm font-semibold&quot;&gt;Dashboard&lt;/span&gt;}
+    &gt;
+      &lt;div className=&quot;space-y-1&quot;&gt;
+        &lt;SidebarItem icon={&lt;Home className=&quot;size-4&quot; /&gt;} active&gt;Home&lt;/SidebarItem&gt;
+        &lt;SidebarItem icon={&lt;BarChart3 className=&quot;size-4&quot; /&gt;}&gt;Analytics&lt;/SidebarItem&gt;
+        &lt;SidebarItem icon={&lt;Users className=&quot;size-4&quot; /&gt;}&gt;Team&lt;/SidebarItem&gt;
+        &lt;SidebarItem icon={&lt;FolderOpen className=&quot;size-4&quot; /&gt;}&gt;Projects&lt;/SidebarItem&gt;
+        &lt;SidebarItem icon={&lt;Bell className=&quot;size-4&quot; /&gt;}&gt;Notifications&lt;/SidebarItem&gt;
+        &lt;SidebarItem icon={&lt;Settings className=&quot;size-4&quot; /&gt;}&gt;Settings&lt;/SidebarItem&gt;
+      &lt;/div&gt;
+    &lt;/Sidebar&gt;
+    &lt;div className=&quot;flex-1 p-6&quot;&gt;
+      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Main content area&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Collapsible</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Collapsible = () =&gt; &lt;CollapsibleDemo /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Collapsed State</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CollapsedState = () =&gt; (
+  &lt;div className=&quot;flex h-[500px] border rounded-xl overflow-hidden&quot;&gt;
+    &lt;Sidebar collapsed&gt;
+      &lt;div className=&quot;space-y-1&quot;&gt;
+        &lt;SidebarItem icon={&lt;Home className=&quot;size-4&quot; /&gt;} active collapsed&gt;Home&lt;/SidebarItem&gt;
+        &lt;SidebarItem icon={&lt;BarChart3 className=&quot;size-4&quot; /&gt;} collapsed&gt;Analytics&lt;/SidebarItem&gt;
+        &lt;SidebarItem icon={&lt;Users className=&quot;size-4&quot; /&gt;} collapsed&gt;Team&lt;/SidebarItem&gt;
+        &lt;SidebarItem icon={&lt;Settings className=&quot;size-4&quot; /&gt;} collapsed&gt;Settings&lt;/SidebarItem&gt;
+      &lt;/div&gt;
+    &lt;/Sidebar&gt;
+    &lt;div className=&quot;flex-1 p-6&quot;&gt;
+      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Sidebar in collapsed state (icon-only)&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="StatsCard">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> StatsCard</h2>
+      <div class="badges">
+        <label for="c-13-data-statscard-props" class="badge ok as-toggle">4 prop types</label>
+        <label for="c-13-data-statscard-info" class="badge info as-toggle">1 info</label>
+        <label for="c-13-data-statscard-stories" class="badge ok as-toggle">5 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/data/StatsCard.stories.tsx">data-statscard · ./stories/data/StatsCard.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-13-data-statscard-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-13-data-statscard-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  <input id="c-13-data-statscard-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">4 prop types</span>
+            </div>
+            <pre><code>Component: components\data\stats-card.tsx::StatsCard</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>change?: {
+  value: number
+  label?: string
+}
+
+icon?: React.ReactNode
+
+label: string
+
+value: string | number</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Activity, DollarSign, Eye, Users } from "lucide-react";
+import { StatsCard } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;StatsCard
+    label=&quot;Total Revenue&quot;
+    value=&quot;$45,231&quot;
+    change={{ value: 12.5, label: &#39;from last month&#39; }} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Negative</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Negative = () =&gt; &lt;StatsCard
+    label=&quot;Bounce Rate&quot;
+    value=&quot;34.2%&quot;
+    change={{ value: -4.3, label: &#39;vs last week&#39; }} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Flat</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Flat = () =&gt; &lt;StatsCard label=&quot;Active Sessions&quot; value=&quot;1,234&quot; change={{ value: 0 }} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Icon</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithIcon = () =&gt; &lt;StatsCard
+    label=&quot;Total Users&quot;
+    value=&quot;12,543&quot;
+    change={{ value: 8.1, label: &#39;from last month&#39; }}
+    icon={&lt;Users className=&quot;size-4&quot; /&gt;} /&gt;;</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Analytics Dashboard</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AnalyticsDashboard = () =&gt; (
+  &lt;div className=&quot;grid grid-cols-2 gap-4 max-w-2xl&quot;&gt;
+    &lt;StatsCard
+      label=&quot;Total Revenue&quot;
+      value=&quot;$45,231&quot;
+      change={{ value: 12.5, label: &#39;from last month&#39; }}
+      icon={&lt;DollarSign className=&quot;size-4&quot; /&gt;}
+    /&gt;
+    &lt;StatsCard
+      label=&quot;Total Users&quot;
+      value=&quot;12,543&quot;
+      change={{ value: 8.1, label: &#39;from last month&#39; }}
+      icon={&lt;Users className=&quot;size-4&quot; /&gt;}
+    /&gt;
+    &lt;StatsCard
+      label=&quot;Page Views&quot;
+      value=&quot;89,201&quot;
+      change={{ value: -2.4, label: &#39;from last week&#39; }}
+      icon={&lt;Eye className=&quot;size-4&quot; /&gt;}
+    /&gt;
+    &lt;StatsCard
+      label=&quot;Active Now&quot;
+      value=&quot;342&quot;
+      change={{ value: 15.2 }}
+      icon={&lt;Activity className=&quot;size-4&quot; /&gt;}
+    /&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Table">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Table</h2>
+      <div class="badges">
+        
+        <label for="c-14-data-table-info" class="badge info as-toggle">1 info</label>
+        <label for="c-14-data-table-stories" class="badge ok as-toggle">2 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/data/Table.stories.tsx">data-table · ./stories/data/Table.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-14-data-table-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-14-data-table-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+    Badge,
+    Table,
+    TableBody,
+    TableCaption,
+    TableCell,
+    TableFooter,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;Table&gt;
+    &lt;TableCaption&gt;A list of your recent invoices.&lt;/TableCaption&gt;
+    &lt;TableHeader&gt;
+      &lt;TableRow&gt;
+        &lt;TableHead className=&quot;w-[100px]&quot;&gt;Invoice&lt;/TableHead&gt;
+        &lt;TableHead&gt;Status&lt;/TableHead&gt;
+        &lt;TableHead&gt;Method&lt;/TableHead&gt;
+        &lt;TableHead className=&quot;text-right&quot;&gt;Amount&lt;/TableHead&gt;
+      &lt;/TableRow&gt;
+    &lt;/TableHeader&gt;
+    &lt;TableBody&gt;
+      {invoices.map((inv) =&gt; (
+        &lt;TableRow key={inv.id}&gt;
+          &lt;TableCell className=&quot;font-medium&quot;&gt;{inv.id}&lt;/TableCell&gt;
+          &lt;TableCell&gt;{statusBadge(inv.status)}&lt;/TableCell&gt;
+          &lt;TableCell&gt;{inv.method}&lt;/TableCell&gt;
+          &lt;TableCell className=&quot;text-right&quot;&gt;{inv.amount}&lt;/TableCell&gt;
+        &lt;/TableRow&gt;
+      ))}
+    &lt;/TableBody&gt;
+    &lt;TableFooter&gt;
+      &lt;TableRow&gt;
+        &lt;TableCell colSpan={3}&gt;Total&lt;/TableCell&gt;
+        &lt;TableCell className=&quot;text-right font-medium&quot;&gt;$1,750.00&lt;/TableCell&gt;
+      &lt;/TableRow&gt;
+    &lt;/TableFooter&gt;
+  &lt;/Table&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Simple</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Simple = () =&gt; (
+  &lt;Table&gt;
+    &lt;TableHeader&gt;
+      &lt;TableRow&gt;
+        &lt;TableHead&gt;Name&lt;/TableHead&gt;
+        &lt;TableHead&gt;Email&lt;/TableHead&gt;
+        &lt;TableHead&gt;Role&lt;/TableHead&gt;
+      &lt;/TableRow&gt;
+    &lt;/TableHeader&gt;
+    &lt;TableBody&gt;
+      &lt;TableRow&gt;
+        &lt;TableCell className=&quot;font-medium&quot;&gt;John Doe&lt;/TableCell&gt;
+        &lt;TableCell&gt;john@example.com&lt;/TableCell&gt;
+        &lt;TableCell&gt;Admin&lt;/TableCell&gt;
+      &lt;/TableRow&gt;
+      &lt;TableRow&gt;
+        &lt;TableCell className=&quot;font-medium&quot;&gt;Jane Smith&lt;/TableCell&gt;
+        &lt;TableCell&gt;jane@example.com&lt;/TableCell&gt;
+        &lt;TableCell&gt;Editor&lt;/TableCell&gt;
+      &lt;/TableRow&gt;
+      &lt;TableRow&gt;
+        &lt;TableCell className=&quot;font-medium&quot;&gt;Bob Wilson&lt;/TableCell&gt;
+        &lt;TableCell&gt;bob@example.com&lt;/TableCell&gt;
+        &lt;TableCell&gt;Viewer&lt;/TableCell&gt;
+      &lt;/TableRow&gt;
+    &lt;/TableBody&gt;
+  &lt;/Table&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  has-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Toast">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Toast</h2>
+      <div class="badges">
+        <label for="c-15-feedback-toast-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-15-feedback-toast-info" class="badge info as-toggle">1 info</label>
+        <label for="c-15-feedback-toast-stories" class="badge ok as-toggle">6 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/feedback/Toast.stories.tsx">feedback-toast · ./stories/feedback/Toast.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-15-feedback-toast-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-15-feedback-toast-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-15-feedback-toast-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">Prop type error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+   5 | import { toast } from &#39;sonner&#39;
+   6 |
+&gt;  7 | const meta: Meta = {
+     | ^
+   8 |   title: &#39;Feedback/Toast&#39;,
+   9 |   tags: [&#39;autodocs&#39;],
+  10 |   decorators: [
+
+./stories/feedback/Toast.stories.tsx:
+&quot;use client&quot;
+import type { Meta, StoryObj } from &#39;@storybook/nextjs-vite&#39;
+import { Toaster } from &#39;@/components/ui/sonner&#39;
+import { Button } from &#39;@/components/ui/button&#39;
+import { toast } from &#39;sonner&#39;
+
+const meta: Meta = {
+  title: &#39;Feedback/Toast&#39;,
+  tags: [&#39;autodocs&#39;],
+  decorators: [
+    (Story) =&gt; (
+      &lt;&gt;
+        &lt;Story /&gt;
+        &lt;Toaster /&gt;
+      &lt;/&gt;
+    ),
+  ],
+}
+
+export default meta
+type Story = StoryObj
+
+export const Default: Story = {
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt; toast(&#39;Event has been created&#39;)}
+    &gt;
+      Show Toast
+    &lt;/Button&gt;
+  ),
+}
+
+export const Success: Story = {
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt; toast.success(&#39;Project deployed successfully&#39;)}
+    &gt;
+      Success Toast
+    &lt;/Button&gt;
+  ),
+}
+
+export const ErrorToast: Story = {
+  name: &#39;Error&#39;,
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt; toast.error(&#39;Something went wrong&#39;)}
+    &gt;
+      Error Toast
+    &lt;/Button&gt;
+  ),
+}
+
+export const WithDescription: Story = {
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt;
+        toast(&#39;Deployment started&#39;, {
+          description: &#39;Your project is being deployed to production.&#39;,
+        })
+      }
+    &gt;
+      Toast with Description
+    &lt;/Button&gt;
+  ),
+}
+
+export const WithAction: Story = {
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt;
+        toast(&#39;File deleted&#39;, {
+          description: &#39;The file has been moved to trash.&#39;,
+          action: {
+            label: &#39;Undo&#39;,
+            onClick: () =&gt; toast(&#39;File restored&#39;),
+          },
+        })
+      }
+    &gt;
+      Toast with Action
+    &lt;/Button&gt;
+  ),
+}
+
+export const AllTypes: Story = {
+  render: () =&gt; (
+    &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast(&#39;Default toast&#39;)}&gt;Default&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.success(&#39;Success!&#39;)}&gt;Success&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.error(&#39;Error!&#39;)}&gt;Error&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.warning(&#39;Warning!&#39;)}&gt;Warning&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.info(&#39;Info message&#39;)}&gt;Info&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.loading(&#39;Loading...&#39;)}&gt;Loading&lt;/Button&gt;
+    &lt;/div&gt;
+  ),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, Toaster } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt; toast(&#39;Event has been created&#39;)}
+  &gt;
+    Show Toast
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Success</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Success = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt; toast.success(&#39;Project deployed successfully&#39;)}
+  &gt;
+    Success Toast
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ErrorToast = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt; toast.error(&#39;Something went wrong&#39;)}
+  &gt;
+    Error Toast
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Description</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithDescription = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt;
+      toast(&#39;Deployment started&#39;, {
+        description: &#39;Your project is being deployed to production.&#39;,
+      })
+    }
+  &gt;
+    Toast with Description
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Action</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithAction = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt;
+      toast(&#39;File deleted&#39;, {
+        description: &#39;The file has been moved to trash.&#39;,
+        action: {
+          label: &#39;Undo&#39;,
+          onClick: () =&gt; toast(&#39;File restored&#39;),
+        },
+      })
+    }
+  &gt;
+    Toast with Action
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All Types</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AllTypes = () =&gt; (
+  &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast(&#39;Default toast&#39;)}&gt;Default&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.success(&#39;Success!&#39;)}&gt;Success&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.error(&#39;Error!&#39;)}&gt;Error&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.warning(&#39;Warning!&#39;)}&gt;Warning&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.info(&#39;Info message&#39;)}&gt;Info&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.loading(&#39;Loading...&#39;)}&gt;Loading&lt;/Button&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+<article
+  class="card 
+  no-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Tooltip">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Tooltip</h2>
+      <div class="badges">
+        
+        <label for="c-16-ui-tooltip-info" class="badge info as-toggle">1 info</label>
+        <label for="c-16-ui-tooltip-stories" class="badge ok as-toggle">3 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ui/Tooltip.stories.tsx">ui-tooltip · ./stories/ui/Tooltip.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-16-ui-tooltip-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-16-ui-tooltip-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "my-ui";
+import { Plus, Settings, Trash2 } from "lucide-react";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;Tooltip&gt;
+    &lt;TooltipTrigger asChild&gt;
+      &lt;Button variant=&quot;outline&quot;&gt;Hover me&lt;/Button&gt;
+    &lt;/TooltipTrigger&gt;
+    &lt;TooltipContent&gt;
+      &lt;p&gt;This is a tooltip&lt;/p&gt;
+    &lt;/TooltipContent&gt;
+  &lt;/Tooltip&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Positions</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Positions = () =&gt; (
+  &lt;div className=&quot;flex gap-4&quot;&gt;
+    &lt;Tooltip&gt;
+      &lt;TooltipTrigger asChild&gt;&lt;Button variant=&quot;outline&quot; size=&quot;sm&quot;&gt;Top&lt;/Button&gt;&lt;/TooltipTrigger&gt;
+      &lt;TooltipContent side=&quot;top&quot;&gt;&lt;p&gt;Top tooltip&lt;/p&gt;&lt;/TooltipContent&gt;
+    &lt;/Tooltip&gt;
+    &lt;Tooltip&gt;
+      &lt;TooltipTrigger asChild&gt;&lt;Button variant=&quot;outline&quot; size=&quot;sm&quot;&gt;Right&lt;/Button&gt;&lt;/TooltipTrigger&gt;
+      &lt;TooltipContent side=&quot;right&quot;&gt;&lt;p&gt;Right tooltip&lt;/p&gt;&lt;/TooltipContent&gt;
+    &lt;/Tooltip&gt;
+    &lt;Tooltip&gt;
+      &lt;TooltipTrigger asChild&gt;&lt;Button variant=&quot;outline&quot; size=&quot;sm&quot;&gt;Bottom&lt;/Button&gt;&lt;/TooltipTrigger&gt;
+      &lt;TooltipContent side=&quot;bottom&quot;&gt;&lt;p&gt;Bottom tooltip&lt;/p&gt;&lt;/TooltipContent&gt;
+    &lt;/Tooltip&gt;
+    &lt;Tooltip&gt;
+      &lt;TooltipTrigger asChild&gt;&lt;Button variant=&quot;outline&quot; size=&quot;sm&quot;&gt;Left&lt;/Button&gt;&lt;/TooltipTrigger&gt;
+      &lt;TooltipContent side=&quot;left&quot;&gt;&lt;p&gt;Left tooltip&lt;/p&gt;&lt;/TooltipContent&gt;
+    &lt;/Tooltip&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">On Icons</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OnIcons = () =&gt; (
+  &lt;div className=&quot;flex gap-2&quot;&gt;
+    &lt;Tooltip&gt;
+      &lt;TooltipTrigger asChild&gt;
+        &lt;Button size=&quot;icon&quot; variant=&quot;ghost&quot;&gt;&lt;Plus className=&quot;size-4&quot; /&gt;&lt;/Button&gt;
+      &lt;/TooltipTrigger&gt;
+      &lt;TooltipContent&gt;&lt;p&gt;Add new item&lt;/p&gt;&lt;/TooltipContent&gt;
+    &lt;/Tooltip&gt;
+    &lt;Tooltip&gt;
+      &lt;TooltipTrigger asChild&gt;
+        &lt;Button size=&quot;icon&quot; variant=&quot;ghost&quot;&gt;&lt;Settings className=&quot;size-4&quot; /&gt;&lt;/Button&gt;
+      &lt;/TooltipTrigger&gt;
+      &lt;TooltipContent&gt;&lt;p&gt;Settings&lt;/p&gt;&lt;/TooltipContent&gt;
+    &lt;/Tooltip&gt;
+    &lt;Tooltip&gt;
+      &lt;TooltipTrigger asChild&gt;
+        &lt;Button size=&quot;icon&quot; variant=&quot;ghost&quot;&gt;&lt;Trash2 className=&quot;size-4&quot; /&gt;&lt;/Button&gt;
+      &lt;/TooltipTrigger&gt;
+      &lt;TooltipContent&gt;&lt;p&gt;Delete&lt;/p&gt;&lt;/TooltipContent&gt;
+    &lt;/Tooltip&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article>
+    </div>
+    <div class="error-groups" role="region" aria-label="Prop type error groups">
+        <section class="group">
+          <input id="no-component-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component found</span>
+            <span class="group-count">1</span>
+          </label>
+          <div class="group-cards">
+<article
+  class="card 
+  has-error 
+  has-info 
+  no-story-error
+  no-doc-error"
+  role="listitem"
+  aria-label="Toast">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Toast</h2>
+      <div class="badges">
+        <label for="c-error-0-feedback-toast-err" class="badge err as-toggle">prop type error</label>
+        <label for="c-error-0-feedback-toast-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-0-feedback-toast-stories" class="badge ok as-toggle">6 stories</label>
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/feedback/Toast.stories.tsx">feedback-toast · ./stories/feedback/Toast.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-feedback-toast-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-feedback-toast-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-feedback-toast-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">Prop type error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+   5 | import { toast } from &#39;sonner&#39;
+   6 |
+&gt;  7 | const meta: Meta = {
+     | ^
+   8 |   title: &#39;Feedback/Toast&#39;,
+   9 |   tags: [&#39;autodocs&#39;],
+  10 |   decorators: [
+
+./stories/feedback/Toast.stories.tsx:
+&quot;use client&quot;
+import type { Meta, StoryObj } from &#39;@storybook/nextjs-vite&#39;
+import { Toaster } from &#39;@/components/ui/sonner&#39;
+import { Button } from &#39;@/components/ui/button&#39;
+import { toast } from &#39;sonner&#39;
+
+const meta: Meta = {
+  title: &#39;Feedback/Toast&#39;,
+  tags: [&#39;autodocs&#39;],
+  decorators: [
+    (Story) =&gt; (
+      &lt;&gt;
+        &lt;Story /&gt;
+        &lt;Toaster /&gt;
+      &lt;/&gt;
+    ),
+  ],
+}
+
+export default meta
+type Story = StoryObj
+
+export const Default: Story = {
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt; toast(&#39;Event has been created&#39;)}
+    &gt;
+      Show Toast
+    &lt;/Button&gt;
+  ),
+}
+
+export const Success: Story = {
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt; toast.success(&#39;Project deployed successfully&#39;)}
+    &gt;
+      Success Toast
+    &lt;/Button&gt;
+  ),
+}
+
+export const ErrorToast: Story = {
+  name: &#39;Error&#39;,
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt; toast.error(&#39;Something went wrong&#39;)}
+    &gt;
+      Error Toast
+    &lt;/Button&gt;
+  ),
+}
+
+export const WithDescription: Story = {
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt;
+        toast(&#39;Deployment started&#39;, {
+          description: &#39;Your project is being deployed to production.&#39;,
+        })
+      }
+    &gt;
+      Toast with Description
+    &lt;/Button&gt;
+  ),
+}
+
+export const WithAction: Story = {
+  render: () =&gt; (
+    &lt;Button
+      variant=&quot;outline&quot;
+      onClick={() =&gt;
+        toast(&#39;File deleted&#39;, {
+          description: &#39;The file has been moved to trash.&#39;,
+          action: {
+            label: &#39;Undo&#39;,
+            onClick: () =&gt; toast(&#39;File restored&#39;),
+          },
+        })
+      }
+    &gt;
+      Toast with Action
+    &lt;/Button&gt;
+  ),
+}
+
+export const AllTypes: Story = {
+  render: () =&gt; (
+    &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast(&#39;Default toast&#39;)}&gt;Default&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.success(&#39;Success!&#39;)}&gt;Success&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.error(&#39;Error!&#39;)}&gt;Error&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.warning(&#39;Warning!&#39;)}&gt;Warning&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.info(&#39;Info message&#39;)}&gt;Info&lt;/Button&gt;
+      &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.loading(&#39;Loading...&#39;)}&gt;Loading&lt;/Button&gt;
+    &lt;/div&gt;
+  ),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, Toaster } from "my-ui";</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt; toast(&#39;Event has been created&#39;)}
+  &gt;
+    Show Toast
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Success</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Success = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt; toast.success(&#39;Project deployed successfully&#39;)}
+  &gt;
+    Success Toast
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ErrorToast = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt; toast.error(&#39;Something went wrong&#39;)}
+  &gt;
+    Error Toast
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Description</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithDescription = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt;
+      toast(&#39;Deployment started&#39;, {
+        description: &#39;Your project is being deployed to production.&#39;,
+      })
+    }
+  &gt;
+    Toast with Description
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Action</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithAction = () =&gt; (
+  &lt;Button
+    variant=&quot;outline&quot;
+    onClick={() =&gt;
+      toast(&#39;File deleted&#39;, {
+        description: &#39;The file has been moved to trash.&#39;,
+        action: {
+          label: &#39;Undo&#39;,
+          onClick: () =&gt; toast(&#39;File restored&#39;),
+        },
+      })
+    }
+  &gt;
+    Toast with Action
+  &lt;/Button&gt;
+);</code></pre>
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All Types</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AllTypes = () =&gt; (
+  &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast(&#39;Default toast&#39;)}&gt;Default&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.success(&#39;Success!&#39;)}&gt;Success&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.error(&#39;Error!&#39;)}&gt;Error&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.warning(&#39;Warning!&#39;)}&gt;Warning&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.info(&#39;Info message&#39;)}&gt;Info&lt;/Button&gt;
+    &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; toast.loading(&#39;Loading...&#39;)}&gt;Loading&lt;/Button&gt;
+  &lt;/div&gt;
+);</code></pre>
+            </div>
+        </div>
+    
+  </div>
+</article></div>
+        </section>
+      </div>
+    
+    
+  </div>
+</main>
+</body>
+</html>  
